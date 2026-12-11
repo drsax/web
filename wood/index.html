@@ -1,0 +1,627 @@
+Here is the complete **architectural portfolio HTML template** rewritten entirely in English, maintaining the Editorial Minimalism (Swiss Grid & White Space) design.
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARCHITECTURAL PORTFOLIO — STUDIO K</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #f8f8f6;
+      --surface: #ffffff;
+      --ink: #141414;
+      --muted: #666662;
+      --line: #e2e1dc;
+      --accent: #141414;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 400;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(248, 248, 246, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
+
+    .brand {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.15rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    nav {
+      display: flex;
+      gap: 28px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    nav a:hover {
+      color: var(--ink);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 88px 0 64px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero-eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(2.4rem, 5vw, 4.4rem);
+      font-weight: 400;
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+      max-width: 18ch;
+      margin-bottom: 28px;
+    }
+
+    .hero-sub {
+      max-width: 560px;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      font-size: 0.82rem;
+      padding: 6px 14px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      color: var(--muted);
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--ink);
+    }
+
+    .filter-btn.active {
+      color: var(--surface);
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .count-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Project Grid */
+    .projects-section {
+      padding: 48px 0 96px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 48px 32px;
+    }
+
+    .card {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .thumb-wrap {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      display: block;
+    }
+
+    .card:hover .thumb-wrap img {
+      transform: scale(1.03);
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .card-title {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.55rem;
+      font-weight: 400;
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+
+    .card-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* About & Contact */
+    .about-section {
+      padding: 80px 0;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 40px;
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .about-body p {
+      max-width: 620px;
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+    }
+
+    .spec-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+    }
+
+    .spec-item strong {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 400;
+      margin-bottom: 4px;
+    }
+
+    .spec-item span {
+      font-size: 0.9rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 32px 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(20, 20, 20, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      max-width: 820px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 32px;
+      position: relative;
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .close-btn {
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .close-btn:hover {
+      border-color: var(--ink);
+    }
+
+    .modal img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      margin-bottom: 24px;
+      background: var(--surface);
+    }
+
+    .modal h2 {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 2rem;
+      font-weight: 400;
+      margin-bottom: 8px;
+    }
+
+    .modal-info {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding: 14px 0;
+      margin-bottom: 18px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      font-size: 0.82rem;
+    }
+
+    .modal-info span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.74rem;
+    }
+
+    .modal p {
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    @media (max-width: 820px) {
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+      .about-section {
+        grid-template-columns: 1fr;
+      }
+      .spec-list,
+      .modal-info {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <a href="#" class="brand">Studio K — Architecture</a>
+      <nav>
+        <a href="#projects">Projects</a>
+        <a href="#about">Profile</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-eyebrow">Selected Works 2022 — 2026</div>
+      <h1>Light, gravity, and quiet spatial order.</h1>
+      <p class="hero-sub">
+        Exploring calm spatial experiences shaped by natural daylight, tectonic
+        clarity, and material honesty across residential, cultural, and pavilion
+        works.
+      </p>
+    </section>
+
+    <div id="projects" class="filter-bar">
+      <div class="filters" role="tablist" aria-label="Project categories">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="residential">Residential</button>
+        <button class="filter-btn" data-filter="cultural">Cultural</button>
+        <button class="filter-btn" data-filter="pavilion">Pavilion</button>
+      </div>
+      <div class="count-label" id="projectCount">4 Projects</div>
+    </div>
+
+    <section class="projects-section">
+      <div class="grid" id="projectGrid"></div>
+    </section>
+
+    <section id="about" class="about-section">
+      <div class="section-label">Profile &amp; Approach</div>
+      <div class="about-body">
+        <p>
+          Architecture is an exercise in negotiating relationships with context.
+          Every project begins by reading site topography and solar orientation,
+          stripping away excess ornament to let structure and raw materiality
+          define enduring spaces.
+        </p>
+        <p>
+          Each work progresses through iterative massing studies, sectional
+          diagrams, and physical modeling to calibrate proportion, shadow, and
+          atmospheric stillness before final documentation.
+        </p>
+        <div class="spec-list">
+          <div class="spec-item">
+            <strong>Focus</strong>
+            <span>Spatial Tectonics &amp; Daylight</span>
+          </div>
+          <div class="spec-item">
+            <strong>Tools</strong>
+            <span>Rhino, Grasshopper, V-Ray, AutoCAD</span>
+          </div>
+          <div class="spec-item" id="contact">
+            <strong>Contact</strong>
+            <span>hello@studiok-arch.example</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span>© 2026 Studio K Architecture Portfolio</span>
+    <span>Seoul, Republic of Korea</span>
+  </footer>
+
+  <!-- Project Detail Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-top">
+        <span id="modalCategory" style="font-size:0.78rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.12em;"></span>
+        <button class="close-btn" id="closeModal">Close [ESC]</button>
+      </div>
+      <img id="modalImg" src="" alt="" />
+      <h2 id="modalTitle"></h2>
+      <div class="modal-info">
+        <div><span>Location</span><strong id="modalLocation" style="font-weight:400;"></strong></div>
+        <div><span>Year</span><strong id="modalYear" style="font-weight:400;"></strong></div>
+        <div><span>Area / Role</span><strong id="modalArea" style="font-weight:400;"></strong></div>
+      </div>
+      <p id="modalDesc"></p>
+    </div>
+  </div>
+
+  <script>
+    const PROJECTS = [
+      {
+        id: "courtyard-house",
+        title: "Courtyard House in Bukchon",
+        category: "residential",
+        categoryLabel: "Residential",
+        year: "2025",
+        location: "Jongno-gu, Seoul",
+        area: "240 m² · Lead Designer",
+        summary: "A compact urban residence organized around a central void that draws daylight and cross-ventilation deep into the plan.",
+        detail:
+          "To respect the low-slung grain of the surrounding historic alleyway, the roof profile steps down toward the street while carving an introspective central courtyard. Lime plaster walls and raw timber joinery register subtle shifts in seasonal light throughout the day.",
+        image:
+          "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        id: "silence-library",
+        title: "Reading Room by the Ridge",
+        category: "cultural",
+        categoryLabel: "Cultural",
+        year: "2025",
+        location: "Paju, Gyeonggi",
+        area: "1,180 m² · Concept & Section",
+        summary: "A terraced public library and archive stepping along a natural hillside contour.",
+        detail:
+          "Designed directly from the section, stepped reading platforms follow the existing slope so sightlines gradually open toward the horizon as visitors ascend. North-facing clerestory apertures provide diffused, glare-free illumination for sustained reading.",
+        image:
+          "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        id: "timber-pavilion",
+        title: "Framed Timber Pavilion",
+        category: "pavilion",
+        categoryLabel: "Pavilion",
+        year: "2024",
+        location: "Gangneung, Gangwon",
+        area: "95 m² · Design & Fabrication",
+        summary: "A temporary coastal exhibition pavilion built from repetitive timber portal frames and translucent polycarbonate louvers.",
+        detail:
+          "Engineered for rapid dry-joint assembly and zero-waste disassembly, the modular structural bay minimizes site disturbance. Pivoting facade louvers respond to coastal breezes, dissolving the boundary between shelter and open landscape.",
+        image:
+          "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        id: "stone-gallery",
+        title: "Monolith Annex Gallery",
+        category: "cultural",
+        categoryLabel: "Cultural",
+        year: "2023",
+        location: "Seongsu, Seoul",
+        area: "620 m² · Architectural Design",
+        summary: "A stark contrast between a rough-hewn stone outer envelope and serene, top-lit white exhibition volumes.",
+        detail:
+          "Thick load-bearing masonry walls buffer the interior from dense industrial street noise, while concealed ceiling light coves wash the gallery walls evenly for large-scale sculpture and contemporary painting.",
+        image:
+          "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80"
+      }
+    ];
+
+    const grid = document.getElementById("projectGrid");
+    const countLabel = document.getElementById("projectCount");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const closeModalBtn = document.getElementById("closeModal");
+
+    function renderProjects(filter = "all") {
+      const items =
+        filter === "all"
+          ? PROJECTS
+          : PROJECTS.filter((p) => p.category === filter);
+
+      countLabel.textContent = `${items.length} ${items.length === 1 ? "Project" : "Projects"}`;
+
+      grid.innerHTML = items
+        .map(
+          (item) => `
+          <article class="card" data-id="${item.id}" tabindex="0" role="button" aria-label="View details for ${item.title}">
+            <div class="thumb-wrap">
+              <img src="${item.image}" alt="${item.title}" loading="lazy" />
+            </div>
+            <div class="card-meta">
+              <span>${item.categoryLabel} · ${item.location}</span>
+              <span>${item.year}</span>
+            </div>
+            <h3 class="card-title">${item.title}</h3>
+            <p class="card-desc">${item.summary}</p>
+          </article>
+        `
+        )
+        .join("");
+
+      grid.querySelectorAll(".card").forEach((card) => {
+        const open = () => openModal(card.dataset.id);
+        card.addEventListener("click", open);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            open();
+          }
+        });
+      });
+    }
+
+    function openModal(id) {
+      const project = PROJECTS.find((p) => p.id === id);
+      if (!project) return;
+
+      document.getElementById("modalCategory").textContent = project.categoryLabel;
+      document.getElementById("modalImg").src = project.image;
+      document.getElementById("modalImg").alt = project.title;
+      document.getElementById("modalTitle").textContent = project.title;
+      document.getElementById("modalLocation").textContent = project.location;
+      document.getElementById("modalYear").textContent = project.year;
+      document.getElementById("modalArea").textContent = project.area;
+      document.getElementById("modalDesc").textContent = project.detail;
+
+      modalBackdrop.classList.add("open");
+      modalBackdrop.setAttribute("aria-hidden", "false");
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+      modalBackdrop.setAttribute("aria-hidden", "true");
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderProjects(btn.dataset.filter);
+      });
+    });
+
+    closeModalBtn.addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modalBackdrop.classList.contains("open")) {
+        closeModal();
+      }
+    });
+
+    renderProjects();
+  </script>
+</body>
+</html>
+
+```
