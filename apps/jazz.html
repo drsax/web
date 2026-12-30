@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jazz Melody Score Generator</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,"Noto Sans KR",sans-serif;margin:24px auto;padding:0 16px;max-width:1050px;color:#222;background:#fafafa}
+h1{font-size:23px;margin:0 0 8px}
+.desc{font-size:14px;color:#555;line-height:1.6;margin-bottom:20px}
+.editor{background:#fff;border:1px solid #ddd;border-radius:10px;padding:16px;margin:12px 0}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:7px}
+input{width:100%;padding:11px 12px;border:1px solid #bbb;border-radius:6px;font-size:15px}
+.hint{font-size:12px;color:#666;margin-top:6px}
+button{background:#222;color:white;border:0;border-radius:7px;padding:11px 22px;font-size:15px;cursor:pointer;margin:8px 0 18px}
+button:hover{background:#444}
+#error{color:#b00020;font-size:14px;margin:0 0 12px;white-space:pre-line}
+.score{background:white;border:1px solid #ddd;border-radius:10px;padding:14px 14px 8px;margin:12px 0;overflow-x:auto}
+.score h2{font-size:15px;margin:0 0 5px}
+.values{font-size:12px;color:#666;margin-bottom:4px}
+svg{display:block;width:100%;min-width:720px;height:150px}
+.staff{stroke:#222;stroke-width:1.2}.ledger{stroke:#222;stroke-width:1.1}
+.stem{stroke:#111;stroke-width:1.5}.beam{stroke:#111;stroke-width:4.5;stroke-linecap:round}
+.head{fill:#111}.acc{font-family:serif;font-size:22px}.idx{font-size:11px;fill:#666;text-anchor:middle}
+@media print{body{background:white;margin:8mm}.editor,button,#error,.desc{display:none}.score{break-inside:avoid;border:0;padding:8px 0}}
+</style>
+</head>
+<body>
+<h1>Jazz Melody Score Generator</h1>
+<p class="desc">Enter a numeric array or a comma-/space-separated string in each field, then click Generate.<br>
+Pitch values use C3 = 0 as the reference and are displayed one octave higher, starting from C4. All notes are displayed as eighth notes.</p>
+
+<div class="editor">
+<label for="lstm3">LSTM — Input Length 3</label>
+<input id="lstm3" value="[0, 2, 7, 11, 12, 6, 13, 12]">
+</div>
+<div class="editor">
+<label for="lstm5">LSTM — Input Length 5</label>
+<input id="lstm5" value="[0, 2, 7, 11, 12, 13, 11, 9]">
+</div>
+<div class="editor">
+<label for="rag0">RAG — α = 0</label>
+<input id="rag0" value="[2, 14, 9, 2, 14, 9, 21, 16]">
+</div>
+<div class="editor">
+<label for="rag05">RAG — α = 0.5</label>
+<input id="rag05" value="[2, 14, 9, 2, 14, 9, 21, 2]">
+</div>
+<div class="editor">
+<label for="rag1">RAG — α = 1</label>
+<input id="rag1" value="[2, 14, 9, 2, 14, 9, 6, 7]">
+</div>
+<button id="generate">Generate</button>
+<div id="error" role="alert"></div>
+<div id="scores"></div>
+
+<script>
+const definitions=[
+ ["lstm3","LSTM — Input Length 3"],
+ ["lstm5","LSTM — Input Length 5"],
+ ["rag0","RAG — α = 0"],
+ ["rag05","RAG — α = 0.5"],
+ ["rag1","RAG — α = 1"]
+];
+const names=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
+const letterIndex={C:0,D:1,E:2,F:3,G:4,A:5,B:6};
+const NS="http://www.w3.org/2000/svg";
+
+function parseValues(raw){
+  let s=raw.trim();
+  if(!s) throw new Error("The input is empty.");
+  // Accept JSON-style arrays or plain comma/space-separated strings.
+  if(s.startsWith("[") && s.endsWith("]")) s=s.slice(1,-1);
+  const parts=s.split(/[,\s]+/).filter(Boolean);
+  if(!parts.length) throw new Error("Please enter at least one number.");
+  const values=parts.map(x=>{
+    if(!/^-?\d+$/.test(x)) throw new Error("Only integers are allowed: "+x);
+    return Number(x);
+  });
+  if(values.some(x=>x<0 || x>23)) throw new Error("Each value must be between 0 and 23.");
+  return values;
+}
+function decode(n){
+  const pc=n%12, octave=4+Math.floor(n/12); // one octave above C3-based input
+  const name=names[pc], letter=name[0];
+  return {name,octave,diatonic:octave*7+letterIndex[letter],sharp:name.includes("♯")};
+}
+function el(tag,attrs={},text=""){
+  const node=document.createElementNS(NS,tag);
+  Object.entries(attrs).forEach(([k,v])=>node.setAttribute(k,v));
+  if(text!=="") node.textContent=text;
+  return node;
+}
+function drawScore(title,values){
+  const card=document.createElement("section");card.className="score";
+  const h=document.createElement("h2");h.textContent=title;card.appendChild(h);
+  const v=document.createElement("div");v.className="values";v.textContent="Input values: ["+values.join(", ")+"]";card.appendChild(v);
+  const svg=el("svg",{viewBox:`0 0 ${Math.max(850,105+Math.max(0,values.length-1)*78+35)} 150`,role:"img","aria-label":title+" 악보"});
+  const width=Math.max(850,105+Math.max(0,values.length-1)*78+35);
+  svg.setAttribute("viewBox",`0 0 ${width} 150`);
+  const left=72,right=width-22,stepX=(right-105)/Math.max(1,values.length-1);
+  [61,72,83,94,105].forEach(y=>svg.appendChild(el("line",{x1:left,y1:y,x2:right,y2:y,class:"staff"})));
+  svg.appendChild(el("text",{x:17,y:105,"font-size":61,"font-family":"serif"},"𝄞"));
+  const points=[];
+  values.forEach((n,i)=>{
+    const p=decode(n),diatonic=p.diatonic-(4*7+letterIndex.E);
+    const y=105-diatonic*5.5,x=105+i*stepX;
+    // ledger lines outside the five-line staff
+    if(y>105){for(let ly=116;ly<=y+1;ly+=11)svg.appendChild(el("line",{x1:x-13,y1:ly,x2:x+13,y2:ly,class:"ledger"}));}
+    if(y<61){for(let ly=50;ly>=y-1;ly-=11)svg.appendChild(el("line",{x1:x-13,y1:ly,x2:x+13,y2:ly,class:"ledger"}));}
+    if(p.sharp)svg.appendChild(el("text",{x:x-20,y:y+7,class:"acc"},"♯"));
+    svg.appendChild(el("ellipse",{cx:x,cy:y,rx:7.5,ry:5.3,transform:`rotate(-20 ${x} ${y})`,class:"head"}));
+    svg.appendChild(el("line",{x1:x+7,y1:y,x2:x+7,y2:y-34,class:"stem"}));
+    svg.appendChild(el("text",{x,y:137,class:"idx"},String(n)));
+    svg.appendChild(el("title",{},`${n}: ${p.name}${p.octave}`));
+    points.push({x,y});
+  });
+  // Beam pairs of eighth notes
+  for(let i=0;i+1<points.length;i+=2){
+    const a=points[i],b=points[i+1];
+    svg.appendChild(el("line",{x1:a.x+7,y1:a.y-34,x2:b.x+7,y2:b.y-34,class:"beam"}));
+  }
+  card.appendChild(svg);return card;
+}
+function generate(){
+  const root=document.getElementById("scores"),err=document.getElementById("error");
+  root.replaceChildren();err.textContent="";
+  try{
+    const parsed=definitions.map(([id,title])=>({title,values:parseValues(document.getElementById(id).value)}));
+    parsed.forEach(item=>root.appendChild(drawScore(item.title,item.values)));
+  }catch(e){err.textContent=e.message;}
+}
+document.getElementById("generate").addEventListener("click",generate);
+generate();
+</script>
+</body>
+</html>
